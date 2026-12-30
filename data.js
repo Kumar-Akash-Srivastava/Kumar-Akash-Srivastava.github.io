@@ -9,6 +9,8 @@ window.PROFILE = {
   company: "Salesforce",
   location: "Hyderabad, India",
   careerStart: "2021-01-01",
+  // Profile picture shown in the intro card and the agent panel. Set to "" to show initials instead.
+  photo: "profile.jpg",
   summary:
     "Salesforce Developer and Agentforce Specialist with 5+ years in IT. I design autonomous " +
     "workflows with Agentforce and Service Cloud and unify customer data in real time with Data Cloud, and turn " +

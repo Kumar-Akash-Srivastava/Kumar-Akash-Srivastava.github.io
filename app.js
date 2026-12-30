@@ -6,6 +6,8 @@
   const cmd = (c, label) => `<span class="cmd" data-cmd="${esc(c)}">${esc(label || c)}</span>`;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  const initials = P.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const photoImg = () => `<img src="${esc(P.photo)}" alt="${esc(P.name)}" onerror="this.replaceWith(document.createTextNode('${initials}'))" />`;
   const RANK = { Expert: 4, Advanced: 3, Proficient: 2, Familiar: 1 };
   const meter = (lvl, animate) => `<div class="meter" title="${esc(P.skillLevels?.[lvl] || lvl)}">${[1, 2, 3, 4].map((i) => `<i class="${i <= (RANK[lvl] || 0) ? (animate ? "pending" : "on") : ""}" style="transition-delay:${i * 90}ms"></i>`).join("")}</div>`;
   const levelTag = (lvl) => `<span class="lvl lvl-${esc(lvl).toLowerCase()}">${esc(lvl)}</span>`;
@@ -50,7 +52,7 @@ Tips: click any <span class="c-yellow">yellow</span> text to run it · try ${cmd
       run() {
         const certCount = P.certifications.length;
         return `<div class="neofetch">
-<div class="avatar"><span>KA</span></div>
+<div class="avatar${P.photo ? " has-photo" : ""}">${P.photo ? photoImg() : `<span>${initials}</span>`}</div>
 <div>
 <div class="bold c-blue" style="font-size:18px">${esc(P.name)}</div>
 <div class="c-muted">${"─".repeat(36)}</div>
@@ -166,19 +168,10 @@ ${e.activities.map((a) => `<div class="bullet">${esc(a)}</div>`).join("")}`;
       run() {
         const L = P.links;
         return `<div class="h">Let's connect</div>
-<div class="kv"><span>Email</span><span><a href="mailto:${L.email}">${L.email}</a> ${cmd("copy-email", "[copy]")}</span></div>
 <div class="kv"><span>LinkedIn</span><span><a href="${L.linkedin}" target="_blank" rel="noopener">kumar-akash-profile ↗</a></span></div>
 <div class="kv"><span>GitHub</span><span><a href="${L.github}" target="_blank" rel="noopener">Kumar-Akash-Srivastava ↗</a></span></div>
 <div class="kv"><span>Trailblazer</span><span><a href="${L.trailblazer}" target="_blank" rel="noopener">akash0609 ↗</a></span></div>
 <div class="kv"><span>Resume</span><span>${cmd("resume", "download PDF")}</span></div>`;
-      },
-    },
-
-    "copy-email": {
-      desc: "Copy email to clipboard", hidden: true,
-      run() {
-        navigator.clipboard?.writeText(P.links.email);
-        return `<span class="c-green">✔ Copied ${esc(P.links.email)} to clipboard.</span>`;
       },
     },
 
@@ -365,7 +358,7 @@ ${projs.length ? `<div class="c-cyan" style="margin-top:6px">Projects:</div>${pr
     if (has("award", "achiev", "recogn"))
       return `Recognitions include Star of the Month and Xcelerate Warrior at TCS, a Top 3 technical presentation, and a Top-10 startup idea at NIT Rourkela that won INR 1.5 lakh in funding. ${cmd("awards")}`;
     if (has("hire", "open", "opportunit", "contact", "email", "reach", "available", "job"))
-      return `The best way to reach him is <a href="mailto:${P.links.email}">${P.links.email}</a> or <a href="${P.links.linkedin}" target="_blank" rel="noopener">LinkedIn</a>. ${cmd("contact", "→ all links")}`;
+      return `The best way to reach him is a message on <a href="${P.links.linkedin}" target="_blank" rel="noopener">LinkedIn</a>. You can also see his work on GitHub and Trailhead. ${cmd("contact", "→ all links")}`;
     if (has("educat", "college", "degree", "study", "university", "cgpa"))
       return `${esc(P.education.degree)} from ${esc(P.education.school)} (${esc(P.education.grade)}). He was IEEE chapter secretary there. ${cmd("education")}`;
     if (has("current", "now", "present", "role", "position", "title", "doing"))
@@ -527,12 +520,12 @@ ${projs.length ? `<div class="c-cyan" style="margin-top:6px">Projects:</div>${pr
     education: ["Education", "Get_Education", "Education__c"],
     contact: ["Contact", "Get_Contact_Channels", "Profile__c"],
     resume: ["Contact", "Open_Resume", "Files: resume.pdf"],
-    "copy-email": ["Contact", "Copy_Email", "Profile__c"],
     ask: ["Q&A", "Answer_Question_With_Knowledge", "Data Cloud retriever: career index"],
     soql: ["SOQL", "Run_SOQL_Query", "Org schema · 4 sObjects"],
     sf: ["Deploy", "Deploy_Metadata", "Career package"],
   };
   const traceEl = $("#trace"), orb = $("#orb"), stateEl = $("#agentState");
+  orb.innerHTML = P.photo ? photoImg() : initials;
   let runs = 0, cur = null;
   $("#topics").innerHTML = TOPICS.map((t) => `<span class="topic" data-topic="${t}">${t}</span>`).join("");
   $("#stats").innerHTML = [[years() + "+", "years"], [P.certifications.length, "certs"], [P.projects.length, "projects"]]
